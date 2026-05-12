@@ -12,7 +12,7 @@ Unlike traditional SQLite or NoSQL databases, **omni-json-db** allows you to use
 * **Server-LESS**: Direct disk access without the overhead of a database server.
 * **SQL-LESS**: Use native Python syntax, Regex, and Lambdas for data manipulation.
 
-## Installation
+# Installation
 
 ```bash
 pip install omni-json-db
@@ -20,7 +20,7 @@ pip install omni-json-db
 
 (Supported Python Versions: 3.7 - 3.14, PyPy3).
 
-## Quick Start
+# Quick Start
 
 ```Python
 from omni_json_db import JDb
