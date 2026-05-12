@@ -1,6 +1,6 @@
 # Advanced Querying Engine
 
-**omni-json-db** features a powerful query engine. You can search effortlessly using Regular Expressions (Regex), Lambda filters, and rich condition operators (`EQ`, `GT`, `LT`, `IN`, `HAS`, `RE`)[cite: 133].
+**omni-json-db** features a powerful query engine. You can search effortlessly using Regular Expressions (Regex), Lambda filters, and rich condition operators (`EQ`, `GT`, `LT`, `IN`, `HAS`, `RE`).
 
 ## 1. Lambda Queries
 Use Python lambda functions directly as dictionary keys to filter data:
