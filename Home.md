@@ -29,7 +29,7 @@ from omni_json_db import JDb
 jdb = JDb("example.jdb")
 
 # Store data
-jdb["user:1"] = {"name": "Ryan", "role": "Developer"} [cite: 145]
+jdb["user:1"] = {"name": "Ryan", "role": "Developer"}
 
 # Retrieve data
 user = jdb["user:1"]
@@ -42,4 +42,4 @@ jdb += {
 }
 ```
 
-All standard Python dict methods work natively: keys(), values(), items(), get(), pop(), update().
+All standard Python **dict** methods work natively: `keys()`, `values()`, `items()`, `get()`, `pop()`, `update()`.
