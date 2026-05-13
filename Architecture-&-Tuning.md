@@ -20,7 +20,7 @@ Mix serialization with advanced compression algorithms.
 
 ```python
 # Example: Create an ultra-compressed, read-optimized database
-jdb = JDb("archive.jdb", data_type="S+M", zip_type="br")
+jdb = JDb("archive.jdb", data_type="S+S", zip_type="zs")
 ```
 
 ## 3. Memory Optimization (key_limit)
