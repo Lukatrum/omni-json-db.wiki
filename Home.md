@@ -2,7 +2,7 @@
 
 **omni-json-db** is a high-performance, embedded database engine designed specifically for Python developers. It bridges the gap between the extreme speed of a Key-Value store and the powerful querying capabilities of a Document database. 
 
-Built for extreme throughput and thread-safety, it leverages modern serialization (`json`, `msgpack`, `marshal`, `pickle`) and advanced compression algorithms to provide a storage layer that outpaces traditional embedded databases like SQLite for JSON-heavy workloads.
+Built for extreme throughput and thread-safety, it leverages modern serialization (`json`, `msgpack`, `marshal`, `pickle`, `YAML`) and advanced compression algorithms to provide a storage layer that outpaces traditional embedded databases like SQLite for JSON-heavy workloads.
 
 Unlike traditional SQLite or NoSQL databases, **omni-json-db** allows you to use native Python syntax (slicing, Lambdas, Regex, Set operations) to query and manipulate data. It also features built-in "Time-Travel", state rollbacks (Undo/Redo), and extreme compression capabilities.
 
