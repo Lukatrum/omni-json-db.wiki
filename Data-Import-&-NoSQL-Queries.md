@@ -1,5 +1,3 @@
-# **omni-JSON-db: Data Import & NoSQL Queries**
-
 This wiki page outlines the data import methods and NoSQL querying capabilities available in `JDb`.
 
 ## Data Import Features
