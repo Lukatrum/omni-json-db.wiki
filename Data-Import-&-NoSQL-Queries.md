@@ -28,3 +28,136 @@ Queries support advanced dict-based operators for precise filtering:
 * **Range & Inclusion:** Use `$lt` (less than), `$gt` (greater than), and `$in` (to check if a value exists within a specific list).
 * **Array Operators:** Use `$size` to match the exact length of a list or array (e.g., `{'tags': {'$size': 2}}`).
 * **Logical Operators:** Combine conditions using `$and`, `$or`, and `$not` within the `vals` dictionary. Alternatively, you can use direct keyword arguments like `AND=[...]`, `OR=[...]`, and `NOT={...}` for cleaner syntax.
+
+
+## Comprehensive Query Examples
+
+Below are examples of how to utilize the various parameters and NoSQL syntax.
+
+``` Python 
+
+from omni_json_db import JDb
+import re
+
+# Initialize an in-memory database
+jdb = JDb()
+
+# Sample user records
+users = [
+   {'name': 'Alice', 'age': 30, 'email': 'alice@example.com', 'role': 'admin', 'tags': ['python', 'database']},
+   {'name': 'Bob', 'age': 25, 'role': 'developer', 'tags': ['javascript', 'web']},
+   {'name': 'Charlie', 'age': 35, 'role': 'developer', 'tags': ['python', 'linux', 'aws']},
+   {'name': 'Diana', 'age': 28, 'email': 'diana@test.com', 'role': 'designer', 'tags': ['ui', 'ux']}
+]
+
+# Insert data (using auto-generated keys or iterative insertion)
+for i, user in enumerate(users):
+    jdb[f'user_{i}'] = user
+
+```
+
+### 1. Exact Match & Global Search (ANY, HAS)
+
+Find records where any field exactly matches or contains a specific value.
+
+``` Python
+
+# Find users where any attribute exactly matches 'Alice'
+res = jdb.find(ANY='Alice')
+
+# Find any record that has the string 'designer' inside it
+res = jdb.find(HAS='designer')
+
+```
+
+### 2. Relational & Conditional Operators (vals)
+
+Filter data within dictionary fields using NoSQL operators ($eq, $ne, $lt, $le, $gt, $ge, $in).
+
+``` Python
+
+# Age is greater than or equal to 30
+res = jdb.find(vals={'age': {'$ge': 30}})
+
+# Age is strictly less than 30
+res = jdb.find(vals={'age': {'$lt': 30}})
+
+# Role is either 'admin' or 'designer'
+res = jdb.find(vals={'role': {'$in': ['admin', 'designer']}})
+
+# Age is NOT 30
+res = jdb.find(vals={'age': {'$ne': 30}})
+
+```
+
+### 3. Logical Grouping (AND, OR, NOT)
+
+Combine multiple conditions for complex lookups.
+
+``` Python
+
+# Age >= 25 AND Age <= 30
+res = jdb.find(AND=[{'age': {'$ge': 25}}, {'age': {'$le': 30}}])
+
+# Role is 'admin' OR Age > 30
+res = jdb.find(OR=[{'role': 'admin'}, {'age': {'$gt': 30}}])
+
+# User is NOT a developer
+res = jdb.find(NOT={'role': 'developer'})
+
+```
+
+### 4. Regular Expressions (RE, re.compile)
+
+JDb natively supports regex for fuzzy matching on both keys and values.
+
+``` Python
+
+# Values matching an email domain regex
+res = jdb.find(vals={'email': r'.*@example\\.com$'})
+
+# Global regex search for strings containing 'li' (matches 'Alice', 'Charlie', 'linux')
+res = jdb.find(RE=r'li[a-z]')
+
+# Match specific Database Keys using compiled regex (e.g., matching 'user_1', 'user_2')
+res = jdb.find(re.compile(r'^user_[1-2]$'))
+
+```
+
+### 5. Array / List Operations
+
+Directly query list sizes or elements at specific array indices.
+
+``` Python
+
+# Users with exactly 2 tags in their list
+res = jdb.find(vals={'tags': {'$size': 2}})
+
+# Users whose FIRST tag (index 0) is 'python'
+res = jdb.find(vals={'tags': {'$0': 'python'}})
+
+```
+
+### 6. Lambda / Custom Functions (FUNC) & Pagination (limit)
+
+For highly specific rules, pass a Python function. Use limit to stop searching once enough results are found.
+
+``` Python
+
+# Pass a lambda to evaluate both the key and the value dynamically
+# Example: Find the first 2 users whose age is an even number
+res = jdb.find(
+    FUNC=lambda k, v: isinstance(v, dict) and v.get('age', 1) % 2 == 0, 
+    limit=2
+)
+
+# For primitive stored values (non-nested), you can use quick keyword arguments:
+jdb['simple_counter'] = 50
+res_simple = jdb.find(EQ=50)       # Equals 50
+res_simple = jdb.find(IN=[40, 50]) # Value in list
+
+```
+
+
+
+
