@@ -1,4 +1,4 @@
-# Welcome to the Omni-JSON-DB Wiki!
+# Welcome to the **omni-json-db** Wiki!
 
 **omni-json-db** is a high-performance, embedded database engine designed specifically for Python developers. It bridges the gap between the extreme speed of a Key-Value store and the powerful querying capabilities of a Document database. 
 
