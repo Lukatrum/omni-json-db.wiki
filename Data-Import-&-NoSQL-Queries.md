@@ -30,7 +30,7 @@ Queries support advanced dict-based operators for precise filtering:
 * **Logical Operators:** Combine conditions using `$and`, `$or`, and `$not` within the `vals` dictionary. Alternatively, you can use direct keyword arguments like `AND=[...]`, `OR=[...]`, and `NOT={...}` for cleaner syntax.
 
 
-## Comprehensive Query Examples
+## Query Examples
 
 Below are examples of how to utilize the various parameters and NoSQL syntax.
 
