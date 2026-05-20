@@ -71,7 +71,6 @@ res = jdb.find(RE=r'designer')
 
 # RE2 remove some JSON symbol (,[]{}") before searching
 res = jdb.find(RE2=r'role:designer')
-assert list(res) == ['user_4']
 
 ```
 
