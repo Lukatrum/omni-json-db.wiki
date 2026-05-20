@@ -20,7 +20,7 @@ The `find()` method provides robust, MongoDB-style NoSQL querying capabilities t
 
 ### Basic & Regex Matching
 * **Exact Match:** Use the `ANY` parameter, such as `jdb.find(ANY={'name': 'Alice'})` or `jdb.find(ANY='Alice')`.
-* **Regular Expressions:** Use the `vals` or `RE` parameters for regex matching, such as `jdb.find(vals={'name': r'li[a-z]'})` or `jdb.find(RE=r'\D30\D')`.
+* **Regular Expressions:** Use the `vals` or `RE` parameters for regex matching, such as `jdb.find(vals={'name': re.compile(r'li[a-z]')})` or `jdb.find(RE=r'\D30\D')`.
 
 ### Logical & Comparison Operators
 Queries support advanced dict-based operators for precise filtering:
@@ -76,7 +76,7 @@ res = jdb.find(RE2=r'role:designer')
 
 ### 2. Relational & Conditional Operators (vals)
 
-Filter data within dictionary fields using NoSQL operators ($eq, $ne, $lt, $le, $gt, $ge, $in, $has).
+Filter data within dictionary fields using NoSQL operators ($eq, $ne, $lt, $le, $lte, $gt, $ge, $gte, $in, $nin, $has).
 
 ``` Python
 
@@ -133,10 +133,10 @@ JDb natively supports regex for fuzzy matching on both keys and values.
 ``` Python
 
 # Values matching an email domain regex
-res = jdb.find(vals={'email': r'.@example.com'})
+res = jdb.find(vals={'email': re.compile(r'.@example.com')})
 
 # Find users where any attribute exactly matches regex
-res = jdb.find(ANY=r'.@example.com')
+res = jdb.find(ANY=re.compile(r'.@example.com'))
 
 # Global regex search for strings containing 'li' (matches 'Alice', 'Charlie', 'linux')
 res = jdb.find(RE=r'li[a-z]')
@@ -172,6 +172,12 @@ res = jdb.find(
     FUNC=lambda k, v: isinstance(v, dict) and v.get('age', 1) % 2 == 0, 
     limit=2
 )
+
+# Users has email
+res = jdb.find(vals={'email': lambda v: v != ''})
+
+# Users don't have email
+res = jdb.find(NOT={'email': lambda v: v != ''})
 
 # For primitive stored values (non-nested), you can use quick keyword arguments:
 jdb['simple_counter'] = 50
