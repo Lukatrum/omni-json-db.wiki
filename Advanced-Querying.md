@@ -10,7 +10,7 @@ Use Python lambda functions directly as dictionary keys to filter data:
 matches = jdb[lambda key: key.endswith('1')]
 
 # Find nested data where role is 'Developer'
-devs = jdb.find(FUNC=lambda k, v: isinstance(v, dict) and v.get('role') == 'Developer')
+devs = jdb.find(FUNC=lambda k, v: v['role'] == 'Developer')
 ```
 
 ## 2. Regex Queries (RE)
