@@ -56,7 +56,7 @@ for i, user in enumerate(users):
 
 ```
 
-### 1. Exact Match & Global Search (ANY, HAS)
+### 1. Exact Match & Global Search (ANY, RE, RE2)
 
 Find records where any field exactly matches or contains a specific value.
 
@@ -65,14 +65,19 @@ Find records where any field exactly matches or contains a specific value.
 # Find users where any attribute exactly matches 'Alice'
 res = jdb.find(ANY='Alice')
 
+# RE/RE2 convert value into JSON string format for searching.
 # Find any record that has the string 'designer' inside it
-res = jdb.find(HAS='designer')
+res = jdb.find(RE=r'designer')
+
+# RE2 remove some JSON symbol (,[]{}") before searching
+res = jdb.find(RE2=r'role:designer')
+assert list(res) == ['user_4']
 
 ```
 
 ### 2. Relational & Conditional Operators (vals)
 
-Filter data within dictionary fields using NoSQL operators ($eq, $ne, $lt, $le, $gt, $ge, $in).
+Filter data within dictionary fields using NoSQL operators ($eq, $ne, $lt, $le, $gt, $ge, $in, $has).
 
 ``` Python
 
@@ -85,8 +90,14 @@ res = jdb.find(vals={'age': {'$lt': 30}})
 # Role is either 'admin' or 'designer'
 res = jdb.find(vals={'role': {'$in': ['admin', 'designer']}})
 
+# tags contains 'python'
+res = jdb.find(vals={'tags': {'$has': 'python'}})
+
 # Age is NOT 30
 res = jdb.find(vals={'age': {'$ne': 30}})
+
+# Age is 28
+res = jdb.find(vals={'age': {'$eq': 28}})
 
 ```
 
@@ -105,16 +116,28 @@ res = jdb.find(OR=[{'role': 'admin'}, {'age': {'$gt': 30}}])
 # User is NOT a developer
 res = jdb.find(NOT={'role': 'developer'})
 
+# (Role is 'admin' OR Age > 30) AND 'linux' not in tags
+res = jdb.find(AND=[
+   {'$or': [
+      {'role': 'admin'},
+      {'age': {'$gt': 30}}
+   ]},
+   {'$not': {'tags': {'$has': 'linux'}}}
+])
+
 ```
 
-### 4. Regular Expressions (RE, re.compile)
+### 4. Regular Expressions (RE, RE2, re.compile)
 
 JDb natively supports regex for fuzzy matching on both keys and values.
 
 ``` Python
 
 # Values matching an email domain regex
-res = jdb.find(vals={'email': r'.*@example\\.com$'})
+res = jdb.find(vals={'email': r'.@example.com'})
+
+# Find users where any attribute exactly matches regex
+res = jdb.find(ANY=r'.@example.com')
 
 # Global regex search for strings containing 'li' (matches 'Alice', 'Charlie', 'linux')
 res = jdb.find(RE=r'li[a-z]')
@@ -153,8 +176,8 @@ res = jdb.find(
 
 # For primitive stored values (non-nested), you can use quick keyword arguments:
 jdb['simple_counter'] = 50
-res_simple = jdb.find(EQ=50)       # Equals 50
-res_simple = jdb.find(IN=[40, 50]) # Value in list
+res = jdb.find(EQ=50)       # Equals 50
+res = jdb.find(IN=[40, 50]) # Value in list
 
 ```
 
