@@ -226,4 +226,141 @@ res = jdb.find(IN=[40, 50]) # Value in list
 
 ```
 
+### 7. v2.13.00 Enhancement.
+
+#### 1. Key-Based Filtering.
+
+The `keys` parameter in the `find()` method supports advanced MongoDB-like operators to match specific keys dynamically.
+
+``` Python
+
+# Regex matching
+jdb.find(keys={'$re': r'user_[0-9]+'})
+jdb.find(keys={'$re2': r'user.*'})  # JSON-cleaned regex
+
+# String operations
+jdb.find(keys={'$has': 'admin'})     # substring search
+jdb.find(keys={'$eq': 'admin_001'})  # exact match
+jdb.find(keys={'$ne': 'admin_001'})  # not equal
+
+# Comparisons
+jdb.find(keys={'$gt': 'key_100'})    # greater than
+jdb.find(keys={'$gte': 'key_100'})   # greater or equal
+jdb.find(keys={'$lt': 'key_100'})    # less than
+jdb.find(keys={'$lte': 'key_100'})   # less or equal
+
+# Size operations
+jdb.find(keys={'$size': 10})         # key length == 10
+jdb.find(keys={'$size': [5, 10, 15]})  # key length in set
+
+# Advanced and Logical operators
+jdb.find(keys={'$in': {'user_1', 'user_2', 'admin'}})
+jdb.find(keys={'$nin': {'temp_'}})
+jdb.find(keys={'$func': lambda k: len(k) > 10})
+jdb.find(keys={'$or': [{'$has': 'admin'}, {'$has': 'user'}]})
+jdb.find(keys={'$and': [{'$gt': 'a'}, {'$lt': 'z'}]})
+jdb.find(keys={'$not': {'$has': 'deleted'}})
+
+```
+
+#### 2. Date-Based Filtering
+
+The date parameter enables advanced time-travel querying. It supports exact dates, ranges, strings, and even relative day offsets.
+
+```python
+
+from datetime import date, datetime, timedelta
+
+# Exact date matching
+today = date.today()
+jdb.find(date={'$eq': today})  # modified date == today
+
+# Date comparisons
+jdb.find(date={'$gt': date(2024, 1, 1)})      # after
+jdb.find(date={'$lt': date(2025, 1, 1)})      # before
+jdb.find(date={'$gte': date(2024, 1, 1)})     # on or after
+jdb.find(date={'$lte': date(2025, 1, 1)})     # on or before
+
+# Date ranges
+jdb.find(date={'$ge': date(2024, 1, 1), '$le': date(2024, 12, 31)})  # year 2024
+
+# Datetime support (creation vs modification)
+jdb.find(date={'$eq': datetime.now()})        # created today
+
+# String date parsing (auto-detection)
+jdb.find(date="2024-01-15")
+jdb.find(date="2024-01-15 2024-02-15")        # range
+
+# Relative dates
+jdb.find(date=0)                  # today (modified)
+jdb.find(date=7)                  # last 7 days (modified)
+jdb.find(date=-7)                 # last 7 days (past, modified)
+jdb.find(date=-7.0)               # last 7 days (past, created) 
+
+# Logical date operations
+jdb.find(date={'$in': [date(2024, 1, 1), date(2024, 6, 1)]})
+jdb.find(date={'$or': [
+    {'$eq': date(2024, 1, 1)},
+    {'$eq': date(2024, 6, 1)}
+]})
+
+```
+
+#### 3. Value-Based Filtering
+
+You can query values dynamically using dedicated keyword operators like ``GT``, ``LT``, ``HAS``, or execute custom logic. It also supports complex nested logical groupings and array parsing.
+
+``` Python
+
+# Value operators
+jdb.find(GT=12, LT=100)               # 12 < value < 100
+jdb.find(HAS='admin')                 # value contains 'admin'
+jdb.find(RE=r'\d{3}-\d{4}')           # regex matching
+jdb.find(FUNC=lambda k,v: v > 10)     # custom function
+
+# Logical operations
+jdb.find(AND=[
+    {'name': 'John'},
+    {'age': {'$gte': 18}}
+])
+
+jdb.find(OR=[
+    {'status': 'active'},
+    {'premium': True}
+])
+
+jdb.find(NOT={'status': 'deleted'})
+
+# Advanced ANY operator (array/dict element matching)
+jdb.find(ANY='required_value')  # any element equals value
+jdb.find(vals={'tags': {'$any': {'$re': 'python'}}})  # any tag matches regex
+
+```
+
+#### 4. Complex Combined Queries & Visualization
+
+You can combine Key, Date, and Value operators together in a single method call to perform highly specific lookups.
+
+``` Python
+
+# Single method call for complex queries
+results = jdb.find(
+    keys=r'user_.*',
+    vals={'age': {'$gte': 18}, 'active': True},
+    date={'$ge': date.today() - timedelta(days=30)},
+    limit=100
+)
+
+```
+Additionally, you can use ``jdb.show()`` with the exact same query syntax to quickly render a beautiful, CSV-like tabular output directly in your console:
+
+``` Python
+
+# Show matches as a formatted table
+jdb.show(keys=r'user.*', vals={'active': True}, limit=20)
+
+```
+
+
+
 
