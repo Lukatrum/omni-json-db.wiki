@@ -20,6 +20,8 @@ The `find()` method provides robust, MongoDB-style NoSQL querying capabilities t
 
 | Operator | Description | Example Usage |
 | :--- | :--- | :--- |
+| `.` | Accesses nested fields within a document using a deep path. | `{'user.profile.age': {'$gt': 20}}` |
+| `*` (Wildcard) | Matches any key at the current level in the document structure. | `{'users.*.role': 'admin'}` |
 | `$0`, `$1`... | Matches the element exactly at the specified index (0, 1...) of an array. | `{'$0': 'python'}` |
 | `$date` / `_date` | Targets the database record's internal date for condition matching. | `{'$date': {'$lt': date(2001, 1, 1)}}`, `{'_date': date(2011,12,1)}` |
 | `$key` / `_id` | Targets the database record's dictionary key/ID for condition matching. | `{'$key': 'user_1'}`, `{'_id': 'user_1'}` |
@@ -44,6 +46,7 @@ The `find()` method provides robust, MongoDB-style NoSQL querying capabilities t
 | | | |
 | `$in` | Matches if the value is any of the elements specified in an array/set. | `{'$in': ['admin', 'designer']}` |
 | `!$in` / `$nin` | Matches if the value does NOT exist in the specified array/set. | `{'$nin': ['python', 'db']}`, `{'!$in': ['python', 'db']}` |
+| `$anyin` | Matches if ANY element in the value array/iterable exists in the specified array/set. | `{'$anyin': ['admin', 'manager']}` |
 | `$between` | Matches values within a specified inclusive range (min, max). | `{'$between': (26, 40)}` |
 | `!$between` | Matches values strictly outside a specified range. | `{'!$between': (26, 40)}` |
 | `$near` | Matches numeric/date values within a tolerance range (target, offset). | `{'$near': (20, 9)}` |
